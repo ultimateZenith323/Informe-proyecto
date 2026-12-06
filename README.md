@@ -22,6 +22,7 @@
 6. [Pruebas y Resultados](#6-pruebas-y-resultados)
 7. [Conclusiones](#7-conclusiones)
 8. [Referencias](#8-referencias)
+9. [Anexos](#-Anexos)
 
 ---
 
@@ -335,3 +336,5 @@ static void servo_init(uint32_t base, uint32_t grados) {
 [7] [Ver PDF](Datasheets/tm1637) Titan Micro Electronics, TM1637 LED drive control special circuit Datasheet. [En línea]. Disponible en: https://github.com/revolunet/tm1637/blob/master/datasheet-en.pdf
 
 [8] [Ver PDF](Datasheets/Motorreductor.pdf) Mechatronic STORE CL, Motor DC Motorreductor Amarillo con caja reductora 3V a 6V. [En línea]. Disponible en: https://www.mechatronicstore.cl/wp-content/uploads/fichas-tecnicas/motor-dc-motorreductor-amarillo-con-caja-reductora-4376-r1.pdf
+
+## Anexos
