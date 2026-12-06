@@ -14,7 +14,14 @@
 ---
 
 ## Tabla de Contenido
-
+1. [Descripción del Problema y Objetivos](#1-descripción-del-problema-y-objetivos)
+2. [Marco Teórico y Fundamentos de Hardware](#2-marco-teórico-y-fundamentos-de-hardware)
+3. [Arquitectura General del Sistema](#3-arquitectura-general-del-sistema)
+4. [Hardware y Periféricos (PL - Vivado)](#4-hardware-y-periféricos-pl---vivado)
+5. [Software Embebido (PS - ARM / Vitis)](#5-software-embebido-ps---arm--vitis)
+6. [Pruebas y Resultados](#6-pruebas-y-resultados)
+7. [Conclusiones](#7-conclusiones)
+8. [Referencias](#8-referencias)
 
 ---
 
@@ -38,86 +45,258 @@ Diseñar, implementar e integrar el prototipo a escala de una cama antisísmica 
 
 Para facilitar la replicación de este prototipo, a continuación se detallan los principios de operación, protocolos de comunicación y consideraciones eléctricas de los módulos que integran el sistema.
 
----
-
 ### 2.1 Plataforma de Procesamiento: Digilent Zybo Z7 (Zynq-7000)
-La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**, el cual integra en un mismo encapsulado dos dominios complementarios:
+La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**, el cual integra en un mismo encapsulado dos dominios complementarios [1], [2]:
 
 1. **Processing System (PS — Procesador ARM Cortex-A9):**
    Es un procesador de arquitectura ARM capaz de ejecutar código secuencial en C/C++ (programado mediante **AMD Vitis**). Se encarga de las tareas de alto nivel: gestión de protocolos complejos (como I2C), procesamiento matemático (cálculo de magnitud de aceleración, calibración de peso) y toma de decisiones lógicas.
 2. **Programmable Logic (PL — FPGA Artix-7):**
-   Es una matriz de bloques lógicos configurables mediante lenguajes de descripción de hardware (**Verilog/VHDL** en **Vivado**). A diferencia del procesador, la FPGA ejecuta procesos en **paralelo real** con determinismo temporal estricto, ideal para generar señales PWM simultáneas, medir pulsos de microsegundos y controlar displays multiplexados sin sobrecargar la CPU.
+   Es una matriz de bloques lógicos configurables mediante lenguajes de descripción de hardware (**Verilog/VHDL** en **Vivado**). A diferencia del procesador, la FPGA ejecuta procesos en **paralelo real** con determinismo temporal estricto, ideal para generar señales PWM simultáneas, medir pulsos de microsegundos y controlar displays multiplexados sin sobrecargar la CPU [1].
 3. **XADC (Xilinx Analog-to-Digital Converter):**
-   Es un bloque analógico-digital dual de **12 bits** y hasta **1 MSPS** (*Mega Samples Per Second*) integrado dentro del silicio del Zynq. Permite leer señales analógicas externas a través del puerto **JXADC** de la Zybo Z7 y transferirlas directamente al procesador ARM o a la FPGA mediante buses internos.
-   > ⚠️ **Nota de replicación (Niveles de voltaje):** Los pines digitales (Pmod) de la Zybo Z7 operan a **3.3 V** y no toleran 5 V directos. Por su parte, las entradas analógicas del puerto **JXADC** miden en un rango diferencial de **0 V a 1.0 V**; aplicar voltajes superiores satura la lectura o puede dañar el conversor.
-
----
+   Es un bloque analógico-digital dual de **12 bits** y hasta **1 MSPS** integrado dentro del silicio del Zynq. Permite leer señales analógicas externas a través del puerto **JXADC** de la Zybo Z7 y transferirlas directamente al procesador ARM o a la FPGA mediante buses internos [1].
+   > ⚠️ **Nota de replicación (Niveles de voltaje):** Los pines digitales (Pmod) de la Zybo Z7 operan a **3.3 V** y no toleran 5 V directos [2]. Por su parte, las entradas analógicas del puerto **JXADC** miden en un rango diferencial de **0 V a 1.0 V**; aplicar voltajes superiores satura la lectura o puede dañar el conversor [1].
 
 ### 2.2 Sensores y Acondicionamiento de Señal
 
 #### A. Acelerómetro y Giroscopio Triaxial — MPU6050
-* **Principio de funcionamiento:** Es una unidad de medición inercial (**IMU**) de 6 grados de libertad fabricada con tecnología **MEMS** (*Micro-Electro-Mechanical Systems*). Internamente posee estructuras capacitivas microscópicas que se desplazan ante una aceleración lineal, variando su capacitancia y generando una lectura digital proporcional en los ejes $X, Y, Z$ (expresada en unidades de gravedad, $g \approx 9.81\text{ m/s}^2$).
-* **Comunicación:** Utiliza el bus serial síncrono **I2C** (líneas `SDA` y `SCL`) a 3.3 V, con dirección base `0x68` (cuando el pin `AD0` está a tierra). Entrega datos de 16 bits en complemento a dos por cada eje.
+* **Principio de funcionamiento:** Es una unidad de medición inercial (**IMU**) de 6 grados de libertad fabricada con tecnología **MEMS**. Internamente posee estructuras capacitivas microscópicas que se desplazan ante una aceleración lineal, variando su capacitancia y generando una lectura digital proporcional en los ejes $X, Y, Z$ [3].
+* **Comunicación:** Utiliza el bus serial síncrono **I2C** (líneas `SDA` y `SCL`) a 3.3 V, con dirección base `0x68`. Entrega datos de 16 bits en complemento a dos por cada eje [3].
 
 #### B. Sensor Ultrasónico de Distancia — HC-SR04
-* **Principio de funcionamiento:** Opera por Tiempo de Vuelo (*Time-of-Flight*, ToF) acústico. Al recibir un pulso de disparo (por el pin Trig) de al menos 10 microsegundos, emite una ráfaga de 8 pulsos ultrasónicos a 40 kHz y pone en alto el pin Echo hasta recibir el rebote de la onda sonora.
-* **Cálculo de distancia:** Sabiendo que la velocidad del sonido en el aire es aproximadamente 343 m/s, la distancia al objeto (presencia del usuario) se obtiene midiendo el ancho de pulso del pin echo en la FPGA:
-
-* **Nota de replicación:** El HC-SR04 se alimenta a 5 V, por lo que su pin `ECHO` entrega 5 V. Es obligatorio usar un divisor de tensión o un *level shifter* antes de conectarlo a un pin de la Zybo Z7 (3.3 V).
+* **Principio de funcionamiento:** Opera por Tiempo de Vuelo (*Time-of-Flight*, ToF) acústico. Al recibir un pulso de disparo (Trig) de al menos 10 microsegundos, emite una ráfaga de 8 pulsos ultrasónicos a 40 kHz y pone en alto el pin Echo hasta recibir el rebote [4].
+* **Cálculo de distancia:** La distancia al objeto se obtiene midiendo el ancho de pulso del pin Echo en la FPGA, sabiendo que la velocidad del sonido es ~343 m/s [4].
+* **Nota de replicación:** El HC-SR04 se alimenta a 5 V, por lo que su pin `ECHO` entrega 5 V. Es obligatorio usar un divisor de tensión o un *level shifter* antes de conectarlo a un pin de la Zybo Z7 (3.3 V) [2].
 
 #### C. Celda de Carga + Amplificador de Instrumentación AD620
-* **Principio de la celda de carga:** Es un transductor electromecánico basado en **galgas extensiométricas** (*strain gauges*) dispuestas en configuración de **Puente de Wheatstone**. Cuando se aplica masa sobre la estructura de la cama, la deformación mecánica altera la resistencia eléctrica de las galgas, produciendo una diferencia de potencial muy pequeña (del orden de unos pocos **milivoltios**).
-* **Acondicionamiento con AD620:** Debido a que el XADC no puede resolver variaciones de microvoltios directamente con buena relación señal-ruido, se utiliza el amplificador de instrumentación **AD620**, caracterizado por su alta impedancia de entrada y alto rechazo en modo común (**CMRR**). Su ganancia G se ajusta mediante una única resistencia externa (Rg) entre los pines 1 y 8 según la ecuación del fabricante: G = 1 + (49400/Rg).
-
-* **Integración:** La señal amplificada (acondicionada al rango de 0V - 1V) ingresa al XADC de la Zybo Z7, permitiendo determinar si existen escombros en la cubierta de la cama luego de un terremoto.
-
----
+* **Principio de la celda de carga:** Es un transductor basado en **galgas extensiométricas** en configuración de **Puente de Wheatstone**. La deformación mecánica altera la resistencia, produciendo una diferencia de potencial muy pequeña (milivoltios).
+* **Acondicionamiento con AD620:** Se utiliza el amplificador de instrumentación **AD620** (alta impedancia de entrada y alto CMRR). Su ganancia G se ajusta con una resistencia externa (Rg) según la ecuación del fabricante: G = 1 + (49400/Rg) [5].
+* **Integración:** La señal amplificada (0V - 1V) ingresa al XADC de la Zybo Z7 (VAUX14), permitiendo determinar si existen escombros o peso sobre la cama [1].
 
 ### 2.3 Actuadores y Visualización
 
 #### A. Servomotor — SG90
-* **Principio de funcionamiento:** Es un actuador rotativo de posición con lazo de control interno (motor DC + caja reductora + potenciómetro de realimentación).
-* **Control PWM:** Se controla mediante una señal de Modulación por Ancho de Pulso (**PWM**) con una frecuencia fija de **50 Hz** (período de $T = 20\text{ ms}$). El ángulo del eje ($0^\circ$ a $180^\circ$) depende del tiempo en alto ($t_{\text{on}}$) del pulso:
-  * $t_{\text{on}} \approx 1.0\text{ ms}$ $\rightarrow$ Posición inicial ($0^\circ$ / cubierta abierta).
-  * $t_{\text{on}} \approx 1.5\text{ ms}$ $\rightarrow$ Posición central ($90^\circ$).
-  * $t_{\text{on}} \approx 2.0\text{ ms}$ $\rightarrow$ Posición final ($180^\circ$ / cubierta cerrada).
-* **Nota de replicación:** Aunque la señal PWM de 3.3 V de la FPGA activa el control del servo sin problemas, la potencia (`VCC` 5 V) debe provenir de una fuente externa (regulador **LM2596**) compartiendo tierra común (`GND`) con la Zybo Z7.
+* **Principio de funcionamiento:** Actuador rotativo de posición con lazo de control interno.
+* **Control PWM:** Se controla con una señal PWM de **50 Hz** (período de 20 ms). El ángulo ($0^\circ$ a $180^\circ$) depende del tiempo en alto: ~1.0 ms (0°), ~1.5 ms (90°), ~2.0 ms (180°) [6].
+* **Nota de replicación:** La señal PWM de 3.3 V de la FPGA activa el servo, pero la potencia (`VCC` 5 V) debe venir de una fuente externa compartiendo tierra común (`GND`) [2].
 
 #### B. Display de 7 Segmentos de 4 Dígitos — Módulo TM1637
-* **Principio de funcionamiento:** Integra cuatro displays de 7 segmentos multiplexados junto con el circuito integrado controlador **TM1637**, que gestiona el barrido de dígitos y el control de brillo mediante PWM interno, ahorrando pines en la FPGA.
-* **Protocolo de comunicación:** Emplea una interfaz serial síncrona de 2 hilos (`CLK` y `DIO`) similar a I2C pero **sin dirección de esclavo** y con transmisión de bits en orden **LSB-first** (bit menos significativo primero). Desde la PL (FPGA) se implementa una máquina de estados finitos (FSM) que genera las condiciones de *Start*, envío de comandos de configuración/datos, lectura de bit de reconocimiento (`ACK`) y *Stop*.
+* **Principio de funcionamiento:** Integra cuatro displays multiplexados con el controlador **TM1637**, gestionando el barrido y brillo internamente.
+* **Protocolo de comunicación:** Interfaz serial síncrona de 2 hilos (`CLK` y `DIO`) similar a I2C pero **sin dirección de esclavo** y con transmisión **LSB-first**. Se implementó un módulo RTL en la PL que genera las condiciones de *Start*, envío de datos, ACK y *Stop* [7].
+
+---
+
+## 3. Arquitectura General del Sistema
+
+El sistema se basa en una arquitectura híbrida (Hardware/Software) aprovechando las capacidades del SoC Zynq-7000.
+*   **Processing System (PS):** El procesador ARM se encarga de la lógica de control, la comunicación I2C con el MPU6050, el procesamiento matemático (filtros y umbrales) y la gestión de la máquina de estados del sistema. Se programa en C usando Vitis.
+*   **Programmable Logic (PL):** La FPGA se encarga de las tareas de tiempo estricto y paralelismo. Genera las señales PWM para los servomotores (usando AXI Timers), procesa la señal del sensor ultrasónico y gestiona el protocolo del display TM1637.
+*   **Comunicación PS-PL:** Se realiza a través del **AXI Interconnect**, mapeando los periféricos de la FPGA a direcciones de memoria específicas que el procesador ARM puede leer y escribir.
 
 ---
 
 ## 4. Hardware y Periféricos (PL - Vivado)
 
-> **Idea para redactar:** *Detalla cada bloque IP o módulo HDL que creaste o instanciaste en Vivado, sus entradas/salidas y el archivo de restricciones `.xdc`.*
+El diseño en Vivado se estructuró mediante un *Block Design* (Diagrama de Bloques) donde se instancian los IPs de Xilinx y los módulos HDL personalizados (RTL), interconectados a través del bus AXI.
 
+<!-- INSERTAR IMAGEN DEL DIAGRAMA DE BLOQUES DE VIVADO AQUÍ -->
+
+### 4.1 Bloques Principales del Sistema
 | Módulo / IP Block | Interfaz | Función en el Sistema |
 | :--- | :--- | :--- |
-| **ZYNQ7 Processing System** | MIO / AXI GP0 | Núcleo ARM Cortex-A9, controlador I2C para MPU6050 y UART de depuración. |
-| **AXI GPIO (`axi_gpio_0`)** | AXI-Lite | Comunicación bidireccional entre el código en C (Vitis) y los módulos HDL en PL. |
-| **Controlador PWM (`pwm_servo.v`)** | Pmod / Pines PL | Genera pulsos de 50 Hz (1 ms – 2 ms) para el despliegue rápido de la cubierta. |
-| **Controlador Display (`tm1637_ctrl.v`)** | Pmod / Pines PL | Muestra en tiempo real el nivel de aceleración ($g$) o el estado (`SAFE` / `ALRT`). |
-| **Periféricos On-Board Zybo Z7** | Switches / Botones / LEDs | `BTN0`: Reset del sistema; `BTN1`: Rearme/apertura manual tras evento; `SW0`: Modo prueba/calibración; `LEDs`: Estado de FSM. |
+| **ZYNQ7 Processing System** | MIO / AXI GP0 | Núcleo ARM Cortex-A9. Ejecuta el código en C, controla la UART de depuración y expone el bus maestro AXI. |
+| **Processor System Reset** | RTL | Genera las señales de reset sincronizadas para todos los periféricos del bus AXI y la lógica PL. |
+| **AXI Interconnect** | AXI | Conecta el puerto maestro del Zynq con los 7 esclavos (GPIOs, Timers, XADC) mediante el protocolo AXI4-Lite. |
+| **AXI GPIO (`axi_gpio_0`)** | AXI-Lite | Canal 1: 4 LEDs de la placa. Canal 2: 3 botones externos (Pmod JC) para ABRIR, PRUEBA y RESET. |
+| **AXI GPIO (`axi_gpio_1`)** | AXI-Lite | Canal 1: Control de los motores DC (4 bits hacia el puente H). |
+| **AXI GPIO (`axi_gpio_2`)** | AXI-Lite | Pines bidireccionales (con IOBUF) para emular el protocolo I2C del MPU6050 (SCL/SDA). |
+| **AXI GPIO (`axi_gpio_3`)** | AXI-Lite | Canal 1: Datos de 32 bits para el display. Canal 2: Lectura del sensor ultrasónico. |
+| **AXI Timer (`axi_timer_0`)** | AXI-Lite | Generación de la señal PWM de 50 Hz para el Servo 1 (Pmod JE1). |
+| **AXI Timer (`axi_timer_1`)** | AXI-Lite | Generación de la señal PWM de 50 Hz para el Servo 2 (Pmod JE2). |
+| **XADC Wizard (`xadc_wiz_0`)** | AXI-Lite | Lectura del canal analógico diferencial VAUX14 (VP/VN) para la galga extensiométrica. |
+| **RTL `display_tm1637_4d_0`** | Pines PL | Máquina de estados que implementa el protocolo serial (CLK/DIO) para el display de 7 segmentos. |
+| **RTL `us_1_0`** | Pines PL | Módulo de captura/medición para el sensor ultrasónico (genera Trigger y mide el ancho de Echo). |
+
+### 4.2 Mapa de Direcciones (Address Editor)
+El procesador ARM se comunica con los periféricos de la FPGA mediante las direcciones asignadas en el *Address Editor*:
+
+| Periférico | Dirección Base | Rango | Función en el Sistema |
+| :--- | :--- | :--- | :--- |
+| `axi_gpio_0` | `0x4120_0000` | 64K | LEDs y Botones (JC) |
+| `axi_gpio_1` | `0x4121_0000` | 64K | Motores (Puente H) |
+| `axi_gpio_2` | `0x4122_0000` | 64K | MPU6050 (I2C bit-banging) |
+| `axi_gpio_3` | `0x4123_0000` | 64K | Display TM1637 y Ultrasonido |
+| `axi_timer_0` | `0x4280_0000` | 64K | PWM Servo 1 |
+| `axi_timer_1` | `0x4281_0000` | 64K | PWM Servo 2 |
+| `xadc_wiz_0` | `0x43C0_0000` | 64K | Galga (VAUX14) |
+
+### 4.3 Top-Level Wrapper (`intento1_wrapper.v`)
+El wrapper generado por Vivado conecta los puertos físicos de la Zybo Z7 con el Block Design. Se destacan:
+*   **Señales del PS:** Se exponen los puertos de memoria DDR, relojes y MIO (`FIXED_IO_*`).
+*   **Señales del PL:** 
+    *   `leds_4bits_tri_o` / `btns_4bits_tri_i`: LEDs y botones.
+    *   `motors_4bits_tri_o_tri_o`: Conexión al puente H.
+    *   `servo1_pwm` / `servo2_pwm`: Salidas de los AXI Timers.
+    *   `MPU6050_tri_io`: Pines bidireccionales (con buffers `IOBUF` instanciados en el wrapper).
+    *   `tm_clk` / `tm_dio`: Salidas hacia el display TM1637.
+    *   `Vaux14_0_v_p` / `v_n`: Entradas analógicas diferenciales del XADC.
 
 ---
 
 ## 5. Software Embebido (PS - ARM / Vitis)
 
-> **Idea para redactar:** *Explica la estructura de tu código en C/C++ dentro de Vitis (`main.c`, drivers I2C, lógica de decisión) sin pegar todo el archivo, sino mostrando la lógica clave.*
+El firmware desarrollado en C implementa un lazo de control principal (*polling*) con una base de tiempo de 1 ms. Esto permite manejar de forma no bloqueante los actuadores, los tiempos de espera y la lectura de sensores, evitando el uso de retardos (`delay`) que congelarían el sistema. A continuación, se describen las partes más importantes del código implementado:
 
-El firmware ejecutado en el núcleo ARM realiza el siguiente flujo continuo:
-1. **Inicialización:** Configura `XIicPs`, `XGpio`, `XUartPs` y realiza la rutina de *wake-up* y calibración de *offset* en reposo del **MPU6050**.
-2. **Adquisición y Procesamiento:** Lee los 6 bytes de aceleración ($A_x, A_y, A_z$) a una frecuencia de muestreo de `[X Hz]`, convierte los valores crudos según la sensibilidad seleccionada ($\pm 2g$ o $\pm 4g$) y evalúa la componente horizontal.
-3. **Toma de Decisiones:**
-   * **Nivel 0 (Normal):** $\vert{}a_{xy}\vert{} < U_{\text{alerta}}$ $\rightarrow$ Monitoreo pasivo, cubierta abierta.
-   * **Nivel 1 (Precaución):** $U_{\text{alerta}} \le \vert{}a_{xy}\vert{} < U_{\text{crítico}}$ $\rightarrow$ Activación de alerta preventiva (LEDs/UART).
-   * **Nivel 2 (Sismo Crítico):** $\vert{}a_{xy}\vert{} \ge U_{\text{crítico}}$ $\rightarrow$ Disparo inmediato de bandera `TRIGGER_CLOSE` vía AXI hacia la PL para cerrar la cápsula y activar la alarma sonora.
+### 5.1 Lazo Principal y Arquitectura No Bloqueante
+
+El corazón del programa es un bucle `while(1)` que se ejecuta cada 1 milisegundo. Dentro de este bucle, se utilizan contadores (`t_btn`, `t_led`, `t_srv`, `t_acel`) para ejecutar tareas a diferentes  frecuencias (ej. leer el acelerómetro cada 50 ms, actualizar LEDs cada 250 ms).
 
 ```c
-// Fragmento representativo de la lógica de decisión en Vitis (main.c)
-if (accel_horizontal_g >= UMBRAL_SISMICO_G) {
-    XGpio_DiscreteWrite(&GpioPl, CANAL_COMANDO, CMD_CERRAR_CAPSULA);
-    xil_printf("[ALERTA SISMICA] Aceleracion detectada: %d.%02d g -> Cerrando cubierta\r\n", ...);
+while (1) {
+    /* ---- Movimientos (cada 1 ms la cúpula, cada 10 ms los servos) ---- */
+    cup_listo = cupula_paso();
+    if (++t_srv >= SERVO_PASO_MS) {
+        t_srv     = 0;
+        srv_listo = servos_paso();
+    }
+    
+    // ... (Lógica de sensores y botones) ...
+
+    usleep(1000); // Base de tiempo de 1 ms
 }
+```
+### 5.2 Máquina de Estados y Control de Actuadores
+El sistema define cuatro estados principales para la cama: ABIERTO, CERRANDO, CERRADO y ABRIENDO. Las funciones cerrar() y abrir() configuran los objetivos de los servos y la dirección de giro de los motores DC. Para evitar picos de corriente que puedan reiniciar la FPGA, los servos no se mueven de golpe, sino que la función servos_paso() los desplaza gradualmente (de 6 en 6 grados cada 10 ms).
+
+```c
+enum { ABIERTO, CERRANDO, CERRADO, ABRIENDO };
+static uint32_t estado = ABIERTO;
+
+static void cerrar(void) {
+    estado = CERRANDO;
+    servos_objetivo(SERVO1_CERRADO, SERVO2_CERRADO);
+    cupula_mover(CUPULA_CERRAR, T_CUPULA_MS); // Mueve motores DC
+}
+
+/* Control gradual de los servos para evitar picos de corriente */
+static uint32_t servos_paso(void) {
+    // ... lógica de incremento/decremento ...
+    if (p < o) {
+        p = (o - p > SERVO_PASO) ? p + SERVO_PASO : o;
+    } else if (p > o) {
+        p = (p - o > SERVO_PASO) ? p - SERVO_PASO : o;
+    }
+    if (p != servo_pos[i]) {
+        servo_pos[i] = p;
+        servo_angulo(SERVO_BASE[i], p); // Escribe en el AXI Timer
+    }
+}
+```
+
+### 5.3 Adquisición y Procesamiento del Acelerómetro (MPU6050)
+El acelerómetro se lee cada 50 ms. Para filtrar ruidos y evitar falsos positivos, el sistema implementa una "ventana" de observación: toma 10 lecturas y guarda el pico máximo. Cada medio segundo (al completar las 10 lecturas), ese pico se compara con los umbrales para determinar el nivel de sismo (1 a 5).
+
+```c
+// Dentro del bloque if (++t_acel >= ACEL_MS ...)
+if (mpu_leer_cms2(&a)) {
+    fallas = 0;
+    if (a > pico) pico = a; // Guarda el pico de la ventana
+    
+    if (++n_lect >= LECTURAS_VENTANA) {
+        acel_vent = pico;
+        nivel     = nivel_de(pico); // Calcula nivel 1..5 según UMBRAL_NIVEL[]
+        pico      = 0;
+        n_lect    = 0;
+    }
+}
+
+// Función que asigna el nivel según la aceleración (cm/s²)
+static uint32_t nivel_de(uint32_t acel) {
+    uint32_t n, nivel = NIVEL_MIN;
+    for (n = NIVEL_MIN + 1u; n <= NIVEL_MAX; n++) {
+        if (acel >= UMBRAL_NIVEL[n]) nivel = n;
+    }
+    return nivel;
+}
+```
+### 5.4 Seguridad Crítica: Galga y Bloqueo (Anti-aplastamiento)
+La celda de carga (leída vía XADC) actúa como un seguro de vida. Si la cama se está cerrando o ya está cerrada, y la galga detecta peso (ej. una persona o escombros), se activa la bandera bloqueado. Esta bandera impide que los botones de ABRIR o PRUEBA funcionen, garantizando que la cúpula no aplaste a nadie.
+
+```c
+/* ---- Galga: con la cama cerrada, el peso bloquea la apertura ---- */
+adc_actualizar();
+peso = adc_alerta(); // Devuelve 1 si hay peso
+
+if (peso && estado != ABIERTO && !bloqueado) {
+    bloqueado = 1;
+    prueba    = 0; // Cancela prueba automática
+    xil_printf("BLOQUEADO: la galga detecta peso (%d mV)\r\n", (int)adc_mV());
+}
+
+/* ---- Botón ABRIR (Con protecciones) ---- */
+if ((pulsados & BTN_ABRIR) && (estado == CERRADO || estado == CERRANDO)) {
+    if (bloqueado || peso) {
+        xil_printf("ABRIR ignorado: bloqueado por la galga\r\n");
+    } else {
+        abrir(); // Solo se ejecuta si no hay peso
+    }
+}
+
+```
+### 5.5 Control de Periféricos (Display TM1637 y Botones)
+Botones: Se implementa una detección de flanco de subida (pulsados = ahora & ~prev) para que una sola pulsación ejecute una acción, sin importar cuánto tiempo se mantenga presionado el botón.
+
+Display TM1637: El código C formatea los datos y los envía al registro del GPIO. La FPGA (módulo RTL) se encarga de convertir ese dato a la señal serial para el display. El formato es [nivel][aceleración], con soporte para apagar ceros a la izquierda y mostrar guiones en caso de bloqueo.
+
+```c
+/* Detección de flanco de subida para los botones */
+uint32_t ahora    = BUTTON_REG & BTN_MASCARA;
+uint32_t pulsados = ahora & ~prev; 
+prev  = ahora;
+
+/* Formateo para el display (ej. Nivel 3, Aceleración 125 -> "3125") */
+static void display_mostrar(uint32_t nivel, uint32_t acel) {
+    uint32_t c, d, u;
+    if (acel > 999u) acel = 999u;
+    
+    c = acel / 100u;
+    d = (acel / 10u) % 10u;
+    u = acel % 10u;
+
+    if (c == 0u) { // Apaga ceros a la izquierda
+        c = DIG_APAGADO;
+        if (d == 0u) d = DIG_APAGADO;
+    }
+    
+    // Escribe en el registro GPIO3 (4 bits por dígito)
+    DISPLAY_REG = (nivel << 12) | (c << 8) | (d << 4) | u;
+}
+
+/* Mostrar bloqueo parpadeante */
+if (bloqueado && parpadeo) {
+    display_codigo(DIG_GUION, DIG_GUION, DIG_GUION, DIG_GUION); // "----"
+} else {
+    display_mostrar(nivel, acel_vent);
+}
+```
+### 5.6 Configuración de PWM para Servos (AXI Timers)
+Para los servos SG90, se requiere una señal de 50 Hz (período de 20 ms). El código calcula los ticks del reloj del sistema (50 MHz) necesarios para generar pulsos entre 500 us (0°) y 2500 us (180°) y los escribe directamente en los registros del AXI Timer.
+
+```c
+#define CLK_HZ        50000000u
+#define PERIOD_US     20000u        /* 20 ms -> 50 Hz */
+#define US_TO_TICKS(us)  ((CLK_HZ / 1000000u) * (us))
+
+static void servo_init(uint32_t base, uint32_t grados) {
+    const uint32_t cfg = TCSR_UDT | TCSR_GENT | TCSR_ARHT | TCSR_PWMA;
+    
+    TCSR0(base) = 0;
+    TCSR1(base) = 0;
+    TLR0(base)  = US_TO_TICKS(PERIOD_US) - 2u; // Configura el período
+    servo_angulo(base, grados);                // Configura el ancho de pulso
+    TCSR0(base) = TCSR_LOAD;
+    TCSR1(base) = TCSR_LOAD;
+    TCSR0(base) = cfg | TCSR_ENT; // Habilita el Timer en modo PWM
+    TCSR1(base) = cfg | TCSR_ENT;
+}
+```
+## Pruebas y Resultados
