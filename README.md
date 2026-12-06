@@ -84,6 +84,34 @@ La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**
 * **Principio de funcionamiento:** Integra cuatro displays multiplexados con el controlador **TM1637**, gestionando el barrido y brillo internamente.
 * **Protocolo de comunicación:** Interfaz serial síncrona de 2 hilos (`CLK` y `DIO`) similar a I2C pero **sin dirección de esclavo** y con transmisión **LSB-first**. Se implementó un módulo RTL en la PL que genera las condiciones de *Start*, envío de datos, ACK y *Stop* [7].
 
+#### C. Motor DC Motorreductor TT (3 V – 6 V)
+* **Principio de funcionamiento:** Es un actuador electromecánico de corriente continua acoplado a una caja de engranajes rectos con relación de reducción 48:1 [8]. Esta transmisión disminuye las revoluciones por minuto (RPM) del eje interno mientras multiplica el torque mecánico de salida, permitiendo mover de forma controlada una cubierta adicional de protección [8].
+* **Parámetros eléctricos y mecánicos clave:**
+  * **Voltaje de operación:** $3\text{ V}$ a $6\text{ V}$ DC.
+  * **Velocidad sin carga:** $\approx 120\text{ RPM}$ (a $3\text{ V}$) y entre $200$ y $250\text{ RPM}$ (a $6\text{ V}$).
+  * **Torque de bloqueo:** $800\text{ gf}\cdot\text{cm}$ ($0.8\text{ kg}\cdot\text{cm}$) a $6\text{ V}$.
+  * **Consumo de corriente:** $\approx 150\text{ mA}$ en vacío y hasta $1.1\text{ A} - 1.5\text{ A}$ con el eje trabado (*stall current*)[8].
+* **Control y etapa de potencia:** Los motores requieren un modulo intermedio para conectarlos con la FPGA. El módulo intermedio es el L298N, este modulo controla el giro del motor mediante una serie de entradas digitales, estas entradas son amplificadas para alimentar a los motores adecuadamente.
+* **Nota de replicación:** Los pines de la Zybo Z7 entregan apenas unos pocos miliamperios a $3.3\text{ V}$, por lo que nunca debe conectarse el motor directamente a la tarjeta. Se debe alimentar a través del driver utilizando una fuente externa regulada (módulo LM2596 ajustado entre $5\text{ V}$ y $6\text{ V}$) capaz de soportar picos de hasta $1.5\text{ A}$[8], manteniendo únicamente la tierra (`GND`) en común con la FPGA.
+
+#### D. Driver Puente H Doble — Módulo L298N
+* **Principio de funcionamiento:** El circuito integrado **L298N** es un controlador monolítico de doble puente H (*Dual Full-Bridge Driver*) diseñado para recibir señales lógicas de baja potencia y conmutar cargas inductivas de mayor voltaje y corriente, como motores DC y motores paso a paso.
+* **Especificaciones eléctricas principales:**
+  * **Voltaje de alimentación de potencia ($V_S$):** Hasta $5\text{ V}$ DC.
+  * **Voltaje lógico ($V_{SS}$):** $5\text{ V}$ DC, compatible con niveles lógicos TTL (reconoce estado alto desde $\approx 2.3\text{ V}$ y estado bajo hasta $1.5\text{ V}$, lo que permite controlarlo directamente con las salidas de $3.3\text{ V}$ de la Zybo Z7).
+  * **Capacidad de corriente:** Hasta $2\text{ A}$ por puente ($4\text{ A}$ DC totales), con protección interna contra sobretemperatura.
+  * **Protección inductiva:** El módulo comercial incorpora 8 diodos de recuperación rápida (*flyback diodes*) que disipan los picos de tensión inversa generados al conmutar las bobinas del motor[cite: 1].
+* **Lógica de control (Puente A / Puente B):**
+  La velocidad se regula enviando una señal **PWM** al pin de habilitación (`ENA` o `ENB`), mientras que el sentido de giro y el frenado se determinan mediante los pines de entrada lógica (`IN1`/`IN2` o `IN3`/`IN4`):
+
+| Habilitación (`ENA` / `ENB`) | Entrada 1 (`IN1` / `IN3`) | Entrada 2 (`IN2` / `IN4`) | Comportamiento del Motor |
+| :---: | :---: | :---: | :--- |
+| **1 (PWM)** | **1** | **0** | Giro en sentido directo (*Forward*) |
+| **1 (PWM)** | **0** | **1** | Giro en sentido inverso (*Reverse*) |
+| **1** | **0** / **1** | **0** / **1** *(Iguales)* | Frenado rápido (*Fast Motor Stop*) |
+| **0** | **X** | **X** | Parada libre por inercia (*Free Running Stop*)[cite: 1] |
+
+
 ---
 
 ## 3. Arquitectura General del Sistema
@@ -336,5 +364,7 @@ static void servo_init(uint32_t base, uint32_t grados) {
 [7] [Ver PDF](Datasheets/tm1637) Titan Micro Electronics, TM1637 LED drive control special circuit Datasheet. [En línea]. Disponible en: https://github.com/revolunet/tm1637/blob/master/datasheet-en.pdf
 
 [8] [Ver PDF](Datasheets/Motorreductor.pdf) Mechatronic STORE CL, Motor DC Motorreductor Amarillo con caja reductora 3V a 6V. [En línea]. Disponible en: https://www.mechatronicstore.cl/wp-content/uploads/fichas-tecnicas/motor-dc-motorreductor-amarillo-con-caja-reductora-4376-r1.pdf
+
+[9] [Ver]
 
 ## 9. Anexos
