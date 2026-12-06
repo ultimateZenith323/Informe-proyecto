@@ -356,6 +356,22 @@ static void servo_init(uint32_t base, uint32_t grados) {
 }
 ```
 ## 6. Pruebas y Resultados
+## 6. Pruebas y Resultados
+
+Para garantizar el correcto funcionamiento del sistema integral, se realizó una metodología de pruebas unitarias, verificando cada subsistema (sensores y actuadores) de forma independiente antes de la integración final.
+
+### 6.1 Pruebas de Comunicación y Sensado: Acelerómetro MPU6050
+Dado que el diseño en Vivado no utiliza un controlador I2C por hardware, se implementó la comunicación mediante **Bit-Banging** (manipulación directa de los pines GPIO desde Vitis).
+*   **Simulación de Open-Drain:** Para emular el comportamiento del bus I2C, se configuró el pin como salida y se escribió un 0 lógico para enviar un estado LOW. Para enviar un HIGH, el pin se configuró como entrada (alta impedancia), permitiendo que las resistencias *pull-up* físicas del módulo elevaran el voltaje a 3.3V.
+*   **Prueba de lectura (`WHO_AM_I`):** Se ejecutó una rutina para leer el registro `0x75` del sensor. El sistema recibió exitosamente el valor `0x68`, confirmando que el sensor estaba conectado y respondiendo.
+*   **Prueba de configuración:** Se escribió en el registro `0x6B` para despertar el sensor (quitando el modo *Sleep*) y en el registro `0x1C` para configurar el rango del acelerómetro a ±2g.
+*   **Resultado:** La conversión de los datos crudos de 16 bits (combinando bytes High y Low de los ejes X e Y) a mili-gravedades (`mg`) mediante la fórmula `(valor * 1000) / 16384` arrojó lecturas coherentes con la gravedad terrestre.
+
+### 6.2 Prueba del Sensor Ultrasónico (HC-SR04)
+Para el control de presencia del ocupante, se optó por implementar la lógica en hardware (Verilog) en lugar de software, debido al estricto determinismo temporal requerido (microsegundos). Se diseñó una máquina de estados que genera un pulso de disparo (`Trig`) de 10 µs y posteriormente cuenta los ciclos de reloj (a 125 MHz) durante los cuales la señal `Echo` permanece en alto.
+
+El algoritmo no busca una medida exacta en centímetros, sino confirmar la presencia dentro de una ventana de detección específica (entre 2 cm y 7 cm), adecuada para la escala del prototipo. Si el pulso de `Echo` no retorna (tiempo de espera excedido), se concluye la ausencia de obstáculo.
+
 ## 7. Conclusiones
 ## 8. Referencias
 [1] Xilinx Inc., Zynq-7000 SoC Technical Reference Manual, UG585, v1.12.1, 2018. [En línea]. Disponible en: https://docs.xilinx.com/v/u/en-US/ug585-Zynq-7000-TRM
