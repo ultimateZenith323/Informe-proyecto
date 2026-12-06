@@ -98,7 +98,8 @@ El sistema se basa en una arquitectura híbrida (Hardware/Software) aprovechando
 
 El diseño en Vivado se estructuró mediante un *Block Design* (Diagrama de Bloques) donde se instancian los IPs de Xilinx y los módulos HDL personalizados (RTL), interconectados a través del bus AXI.
 
-<!-- INSERTAR IMAGEN DEL DIAGRAMA DE BLOQUES DE VIVADO AQUÍ -->
+<img width="1000" height="643" alt="{A83B7122-E369-4D11-89D4-50D7C646B939}" src="https://github.com/user-attachments/assets/02035326-1501-4647-93c2-c4520cc338b2" />
+
 
 ### 4.1 Bloques Principales del Sistema
 | Módulo / IP Block | Interfaz | Función en el Sistema |
@@ -118,6 +119,8 @@ El diseño en Vivado se estructuró mediante un *Block Design* (Diagrama de Bloq
 
 ### 4.2 Mapa de Direcciones (Address Editor)
 El procesador ARM se comunica con los periféricos de la FPGA mediante las direcciones asignadas en el *Address Editor*:
+
+<img width="959" height="381" alt="{EEB5D422-DC1F-4CE1-8A41-2C3F372D0407}" src="https://github.com/user-attachments/assets/a139f9b3-5046-4569-93f6-d6dce9a9fba4" />
 
 | Periférico | Dirección Base | Rango | Función en el Sistema |
 | :--- | :--- | :--- | :--- |
