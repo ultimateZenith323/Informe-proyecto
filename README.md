@@ -299,4 +299,4 @@ static void servo_init(uint32_t base, uint32_t grados) {
     TCSR1(base) = cfg | TCSR_ENT;
 }
 ```
-## Pruebas y Resultados
+## 6.Pruebas y Resultados
