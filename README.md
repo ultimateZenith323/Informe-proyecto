@@ -299,8 +299,8 @@ static void servo_init(uint32_t base, uint32_t grados) {
     TCSR1(base) = cfg | TCSR_ENT;
 }
 ```
-## 6.Pruebas y Resultados
-## 7.Conclusiones
+## 6. Pruebas y Resultados
+## 7. Conclusiones
 ## 8. Referencias
 [1] Xilinx Inc., Zynq-7000 SoC Technical Reference Manual, UG585, v1.12.1, 2018. [En línea]. Disponible en: https://docs.xilinx.com/v/u/en-US/ug585-Zynq-7000-TRM
 
