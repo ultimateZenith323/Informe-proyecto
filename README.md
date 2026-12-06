@@ -43,7 +43,7 @@ Diseñar, implementar e integrar el prototipo a escala de una cama antisísmica 
 
 ## 2. Marco Teórico y Fundamentos de Hardware
 
-Para facilitar la replicación de este prototipo, a continuación se detallan los principios de operación, protocolos de comunicación y consideraciones eléctricas de los módulos que integran el sistema.
+Para facilitar la replicación de este prototipo, a continuación se detallan los principios de operación, protocolos de comunicación y consideraciones eléctricas de los módulos que integran el sistema. También puede encontrar la hoja de datos de cada uno de los módulos en este repositorio.
 
 ### 2.1 Plataforma de Procesamiento: Digilent Zybo Z7 (Zynq-7000)
 La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**, el cual integra en un mismo encapsulado dos dominios complementarios [1], [2]:
@@ -54,7 +54,7 @@ La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**
    Es una matriz de bloques lógicos configurables mediante lenguajes de descripción de hardware (**Verilog/VHDL** en **Vivado**). A diferencia del procesador, la FPGA ejecuta procesos en **paralelo real** con determinismo temporal estricto, ideal para generar señales PWM simultáneas, medir pulsos de microsegundos y controlar displays multiplexados sin sobrecargar la CPU [1].
 3. **XADC (Xilinx Analog-to-Digital Converter):**
    Es un bloque analógico-digital dual de **12 bits** y hasta **1 MSPS** integrado dentro del silicio del Zynq. Permite leer señales analógicas externas a través del puerto **JXADC** de la Zybo Z7 y transferirlas directamente al procesador ARM o a la FPGA mediante buses internos [1].
-   > ⚠️ **Nota de replicación (Niveles de voltaje):** Los pines digitales (Pmod) de la Zybo Z7 operan a **3.3 V** y no toleran 5 V directos [2]. Por su parte, las entradas analógicas del puerto **JXADC** miden en un rango diferencial de **0 V a 1.0 V**; aplicar voltajes superiores satura la lectura o puede dañar el conversor [1].
+   > **Nota de replicación (Niveles de voltaje):** Los pines digitales (Pmod) de la Zybo Z7 operan a **3.3 V** y no toleran 5 V directos [2]. Por su parte, las entradas analógicas del puerto **JXADC** miden en un rango diferencial de **0 V a 1.0 V**; aplicar voltajes superiores satura la lectura o puede dañar el conversor [1].
 
 ### 2.2 Sensores y Acondicionamiento de Señal
 
@@ -309,7 +309,7 @@ static void servo_init(uint32_t base, uint32_t grados) {
 
 [2] Digilent Inc., Zybo Z7 Board Reference Manual, 2022. [En línea]. Disponible en: https://digilent.com/reference/programmable-logic/zybo-z7/reference-manual
 
-[3] InvenSense Inc., MPU-6050 Six-Axis (Gyro + Accelerometer) MEMS MotionTracking Devices Datasheet, PS-MPU-6000A-00, v3.4, 2013. [En línea]. Disponible en: https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf
+[3] [Ver PDF](Datasheets/MPU6050.PDF) InvenSense Inc., MPU6050 Datasheet (PDF) - TDK Electronics. [En línea]. Disponible en: [https://www.alldatasheet.com/datasheet-pdf/view/1132809/TDK/MPU6050.html](https://www.alldatasheet.com/datasheet-pdf/view/1132809/TDK/MPU6050.html)
 
 [4] Elec Freaks, Ultrasonic Ranging Module HC - SR04 Datasheet, 2015. [En línea]. Disponible en: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
 
