@@ -367,6 +367,4 @@ static void servo_init(uint32_t base, uint32_t grados) {
 
 [9] [Ver PDF](Datasheets/L298N.PDF) STMicroelectronics, L298N Datasheet (PDF). [En línea]. Disponible en: https://www.alldatasheet.com/datasheet-pdf/view/22440/STMICROELECTRONICS/L298N.html
 
-[9] [Ver]
-
 ## 9. Anexos
