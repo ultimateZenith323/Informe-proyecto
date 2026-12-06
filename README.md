@@ -119,9 +119,8 @@ La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**
 Para el primer acercamiento al diseño mecánico, se partió de un volumen rectangular base con dimensiones de **17 cm × 6 cm × 11 cm**. Esta geometría inicial sirvió como referencia espacial para distribuir los motores y demás componentes electrónicos en el interior de la estructura, garantizando que el cableado quedara oculto y protegido. 
 A partir de esta base, se evolucionó hacia un modelo más refinado que incorpora las cavidades específicas para alojar cada elemento y contempla la ergonomía y el espacio necesario para simular al usuario. 
 
-```c
-> ⚠️ **Nota de diseño:** Este diseño responde exclusivamente a las necesidades del prototipo experimental. En una implementación a escala real, la disposición de sensores como la galga extensiométrica no sería necesaria, ya que la estructura y los materiales de la cama real serían completamente diferentes.
-```
+> **Nota de diseño:** Este diseño responde exclusivamente a las necesidades del prototipo experimental. En una implementación a escala real, la disposición de sensores como la galga extensiométrica no sería necesaria, ya que la estructura y los materiales de la cama real serían completamente diferentes.
+
 <p align="center">
 <img width="782" height="371" alt="{0CCB6F9A-B127-41BB-BDF9-D084A17F9D61}" src="https://github.com/user-attachments/assets/81ae6121-be24-4191-b6b3-36c991bb0cd4" />
 <p>
@@ -367,13 +366,14 @@ Dado que el diseño en Vivado no utiliza un controlador I2C por hardware, se imp
 *   **Resultado:** La conversión de los datos crudos de 16 bits (combinando bytes High y Low de los ejes X e Y) a mili-gravedades (`mg`) mediante la fórmula `(valor * 1000) / 16384` arrojó lecturas coherentes con la gravedad terrestre.
 
 ### 6.2 Prueba del Sensor Ultrasónico (HC-SR04)
-Para el control de presencia del ocupante, se optó por implementar la lógica en hardware (Verilog) en lugar de software, debido al estricto determinismo temporal requerido (microsegundos). Se diseñó una máquina de estados que genera un pulso de disparo (`Trig`) de 10 µs y posteriormente cuenta los ciclos de reloj (a 125 MHz) durante los cuales la señal `Echo` permanece en alto.
+Para el control de presencia del ocupante, se optó por implementar la lógica en hardware (Verilog) en lugar de software, debido a que es más sencillo de manejar por hardware. Debido a que el sensor requiere pulsos del orden de los microsegundos y mediciones del mismo orden, es más practico usar hardware debido a su capacidad de procesamiento en paralelo. Dado que en software todo el programa se ejecuta en serie, intentar introducir estos tiempos tan cortos puede generar retardos o bloquear el procesador.
 
-El algoritmo no busca una medida exacta en centímetros, sino confirmar la presencia dentro de una ventana de detección específica (entre 2 cm y 7 cm), adecuada para la escala del prototipo. Si el pulso de `Echo` no retorna (tiempo de espera excedido), se concluye la ausencia de obstáculo.
+Como se indico en el marco teórico, el sistema envía pulsos y espera a que el valor de `Echo` cambie para determinar la distancia. El objetivo no es medir una distancia exacta sino detectar la presencia de un objeto en un rango de 2 cm a 7 cm. Si la señal de Echo se apaga después de cierto tiempo (dado por el datasheet), puede indicar que la onda nunca regreso y por esa razón no hubo objeto que detectar.
+
 ### 6.3 Prueba de la Báscula (Celda de Carga + AD620 + XADC)
 Se integró una báscula experimental utilizando una celda de carga basada en galgas extensiométricas (Puente de Wheatstone) y un amplificador de instrumentación AD620N con una ganancia configurada de 100x para elevar la señal de los microvoltios a un rango legible por la FPGA.
 - Adquisición: La señal acondicionada se direccionó a las entradas diferenciales del bloque XADC de la Zynq.
-Lógica de seguridad: En el software (Vitis), se escaló la lectura digital y se fijó un límite operativo preventivo de 500 mV. Si el sistema detecta este nivel (o superior), restringe la apertura mecánica para evitar accidentes por sobrecarga.
+Lógica de seguridad: En el software (Vitis), se escaló la lectura digital y se fijó un límite operativo preventivo de 500 mV. A su vez, dicho limite indica que hay escombros sobre la cama y las compuertas no se pueden abrir.
 
 ### 6.4 Pruebas de Actuadores (Servomotores y Motores DC)
 Se validó la generación de señales y el control lógico de los movimientos.
@@ -384,6 +384,7 @@ Se asignaron pines físicos con estándar LVCMOS33 (3.3V) para evitar daños en 
 servo1_pwm y servo2_pwm: Pmod JE (Pines V12 y W16).
 motors_4bits_tri_o: Pmod JD (Pines T14, T15, P14, R14 conectados a IN1-IN4 del L298N).
 Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La lógica en C (Vitis) diferenciaba entre botones por flanco (para mover servos alternando entre 0° y 180°) y por nivel (para mantener los motores girando mientras el botón estuviera presionado), reflejando el estado de cada actuador en los LEDs de la placa (LED0 a LED3).
+
 ### 6.5 Pruebas de Integración Final 
 ## 7. Conclusiones
 ## 8. Referencias
