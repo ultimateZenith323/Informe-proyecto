@@ -24,7 +24,7 @@
 Durante eventos sísmicos nocturnos en edificaciones de gran altura, el tiempo de reacción de los ocupantes se reduce drásticamente y la evacuación rápida resulta inviable o peligrosa frente a la caída de mampostería y colapsos parciales. Este proyecto propone un sistema de **refugio *en sitio* automatizado** que detecta aceleraciones sísmicas en el plano horizontal y despliega de forma inmediata una cubierta protectora.
 
 ### Objetivo General
-Diseñar, implementar e integrar el prototipo a escala de una cama antisísmica de cierre activo sobre la tarjeta **Digilent Zybo Z7**, evaluando su tiempo de respuesta y funcionamiento mediante una plataforma de simulación vibratoria.
+Diseñar, implementar e integrar el prototipo a escala de una cama antisísmica de cierre activo sobre la tarjeta **Digilent Zybo Z7** para verificar su funcionamiento mediante una plataforma de simulación vibratoria.
 
 ### Objetivos Específicos
 * **Detección sísmica:** Adquirir y procesar datos de aceleración horizontal mediante el sensor triaxial **MPU6050** (interfaz I2C) discriminando umbrales de intensidad sísmica frente a vibraciones cotidianas.
