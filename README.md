@@ -122,16 +122,21 @@ A partir de esta base, se evolucionó hacia un modelo más refinado que incorpor
 ```c
 > ⚠️ **Nota de diseño:** Este diseño responde exclusivamente a las necesidades del prototipo experimental. En una implementación a escala real, la disposición de sensores como la galga extensiométrica no sería necesaria, ya que la estructura y los materiales de la cama real serían completamente diferentes.
 ```
+<p align="center">
 <img width="782" height="371" alt="{0CCB6F9A-B127-41BB-BDF9-D084A17F9D61}" src="https://github.com/user-attachments/assets/81ae6121-be24-4191-b6b3-36c991bb0cd4" />
+<p>
 
-
+<p align="center">
 <img width="611" height="450" alt="{06E20A04-F985-4B40-8565-19DC7163986A}" src="https://github.com/user-attachments/assets/db71255c-e7d5-4c3c-bee1-335bacd3f811" />
+<p>
 
-
+<p align="center">
 <img width="301" height="422" alt="{9986C7E6-2A74-48BD-963E-D79A83096D91}" src="https://github.com/user-attachments/assets/f1a1c64e-7e7e-4ed4-8174-4694bdeda253" />
+<p>
 
-
+<p align="center">
 <img width="519" height="436" alt="{1BDD286B-E1B7-4725-A7D1-C32D0437789C}" src="https://github.com/user-attachments/assets/e81eaac5-d890-4919-bdb3-5b570677ba51" />
+<p>
 
 ### 3.2 Estructura Híbrida
 El sistema se basa en una arquitectura híbrida (Hardware/Software) aprovechando las capacidades del SoC Zynq-7000.
@@ -145,8 +150,9 @@ El sistema se basa en una arquitectura híbrida (Hardware/Software) aprovechando
 
 El diseño en Vivado se estructuró mediante un *Block Design* (Diagrama de Bloques) donde se instancian los IPs de Xilinx y los módulos HDL personalizados (RTL), interconectados a través del bus AXI.
 
+<p align="center">
 <img width="1000" height="643" alt="{A83B7122-E369-4D11-89D4-50D7C646B939}" src="https://github.com/user-attachments/assets/02035326-1501-4647-93c2-c4520cc338b2" />
-
+<p>
 
 ### 4.1 Bloques Principales del Sistema
 | Módulo / IP Block | Interfaz | Función en el Sistema |
