@@ -22,7 +22,7 @@
 6. [Pruebas y Resultados](#6-pruebas-y-resultados)
 7. [Conclusiones](#7-conclusiones)
 8. [Referencias](#8-referencias)
-9. [Anexos](#-anexos)
+9. [Anexos](#9-anexos)
 
 ---
 
