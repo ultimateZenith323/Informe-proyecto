@@ -100,7 +100,7 @@ La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**
   * **Voltaje de alimentación de potencia ($V_S$):** Hasta $5\text{ V}$ DC.
   * **Voltaje lógico ($V_{SS}$):** $5\text{ V}$ DC, compatible con niveles lógicos TTL (reconoce estado alto desde $\approx 2.3\text{ V}$ y estado bajo hasta $1.5\text{ V}$, lo que permite controlarlo directamente con las salidas de $3.3\text{ V}$ de la Zybo Z7).
   * **Capacidad de corriente:** Hasta $2\text{ A}$ por puente ($4\text{ A}$ DC totales), con protección interna contra sobretemperatura.
-  * **Protección inductiva:** El módulo comercial incorpora 8 diodos de recuperación rápida (*flyback diodes*) que disipan los picos de tensión inversa generados al conmutar las bobinas del motor[cite: 1].
+  * **Protección inductiva:** El módulo comercial incorpora 8 diodos de recuperación rápida (*flyback diodes*) que disipan los picos de tensión inversa generados al conmutar las bobinas del motor [9].
 * **Lógica de control (Puente A / Puente B):**
   La velocidad se regula enviando una señal **PWM** al pin de habilitación (`ENA` o `ENB`), mientras que el sentido de giro y el frenado se determinan mediante los pines de entrada lógica (`IN1`/`IN2` o `IN3`/`IN4`):
 
@@ -109,7 +109,7 @@ La tarjeta **Zybo Z7** se basa en el SoC (*System-on-Chip*) **Xilinx Zynq-7000**
 | **1 (PWM)** | **1** | **0** | Giro en sentido directo (*Forward*) |
 | **1 (PWM)** | **0** | **1** | Giro en sentido inverso (*Reverse*) |
 | **1** | **0** / **1** | **0** / **1** *(Iguales)* | Frenado rápido (*Fast Motor Stop*) |
-| **0** | **X** | **X** | Parada libre por inercia (*Free Running Stop*)[cite: 1] |
+| **0** | **X** | **X** | Parada libre por inercia (*Free Running Stop*)[9] |
 
 
 ---
