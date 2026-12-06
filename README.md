@@ -309,12 +309,14 @@ static void servo_init(uint32_t base, uint32_t grados) {
 
 [2] Digilent Inc., Zybo Z7 Board Reference Manual, 2022. [En línea]. Disponible en: https://digilent.com/reference/programmable-logic/zybo-z7/reference-manual
 
-[3] [Ver PDF](Datasheets/MPU6050.PDF) InvenSense Inc., MPU6050 Datasheet (PDF) - TDK Electronics. [En línea]. Disponible en: [https://www.alldatasheet.com/datasheet-pdf/view/1132809/TDK/MPU6050.html](https://www.alldatasheet.com/datasheet-pdf/view/1132809/TDK/MPU6050.html)
+[3] [Ver PDF](Datasheets/MPU6050.PDF) InvenSense Inc., MPU6050 Datasheet (PDF) - TDK Electronics. [En línea]. Disponible en: https://www.alldatasheet.com/datasheet-pdf/view/1132809/TDK/MPU6050.html
 
-[4] Elec Freaks, Ultrasonic Ranging Module HC - SR04 Datasheet, 2015. [En línea]. Disponible en: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
+[4] [Ver PDF](Datasheets/HC-SR04.PDF) Multicomp PRO, HC-SR04 Datasheet (PDF). [En línea]. Disponible en: https://www.alldatasheet.com/datasheet-pdf/view/2216428/MULTICOMP/HC-SR04.html
 
-[5] Analog Devices, AD620 Low Cost, Low Power Instrumentation Amplifier Datasheet, Rev. G, 2011. [En línea]. Disponible en: https://www.analog.com/media/en/technical-documentation/data-sheets/AD620.pdf
+[5] [Ver PDF](Datasheets/AD620.PDF) Analog Devices, AD620 Datasheet (PDF). [En línea]. Disponible en: https://www.alldatasheet.com/datasheet-pdf/view/48090/AD/AD620.html
 
-[6] Tower Pro, Micro Servo 9g SG90 Datasheet, 2013. [En línea]. Disponible en: http://www.ee.ic.ac.uk/pcheung/teaching/DE1_EE/stores/sg90_datasheet.pdf
+[6] [Ver PDF](Datasheets/SG90.pdf) Tower Pro, SERVO MOTOR SG90 DATA SHEET. [En línea]. Disponible en: https://microcontrollerstech.com/wp-content/uploads/2025/11/sg90_datasheet.pdf
 
-[7] Titan Micro Electronics, TM1637 LED drive control special circuit Datasheet, 2014. [En línea]. Disponible en: https://www.makerguides.com/wp-content/uploads/2019/02/TM1637-Datasheet.pdf
+[7] [Ver PDF](Datasheets/tm1637) Titan Micro Electronics, TM1637 LED drive control special circuit Datasheet. [En línea]. Disponible en: https://github.com/revolunet/tm1637/blob/master/datasheet-en.pdf
+
+[8] [Ver PDF](Datasheets/Motorreductor.pdf) Mechatronic STORE CL, Motor DC Motorreductor Amarillo con caja reductora 3V a 6V. [En línea]. Disponible en: https://www.mechatronicstore.cl/wp-content/uploads/fichas-tecnicas/motor-dc-motorreductor-amarillo-con-caja-reductora-4376-r1.pdf
