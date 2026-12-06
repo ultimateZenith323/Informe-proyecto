@@ -300,3 +300,18 @@ static void servo_init(uint32_t base, uint32_t grados) {
 }
 ```
 ## 6.Pruebas y Resultados
+## 7.Conclusiones
+## 8. Referencias
+[1] Xilinx Inc., Zynq-7000 SoC Technical Reference Manual, UG585, v1.12.1, 2018. [En línea]. Disponible en: https://docs.xilinx.com/v/u/en-US/ug585-Zynq-7000-TRM
+
+[2] Digilent Inc., Zybo Z7 Board Reference Manual, 2022. [En línea]. Disponible en: https://digilent.com/reference/programmable-logic/zybo-z7/reference-manual
+
+[3] InvenSense Inc., MPU-6050 Six-Axis (Gyro + Accelerometer) MEMS MotionTracking Devices Datasheet, PS-MPU-6000A-00, v3.4, 2013. [En línea]. Disponible en: https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf
+
+[4] Elec Freaks, Ultrasonic Ranging Module HC - SR04 Datasheet, 2015. [En línea]. Disponible en: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
+
+[5] Analog Devices, AD620 Low Cost, Low Power Instrumentation Amplifier Datasheet, Rev. G, 2011. [En línea]. Disponible en: https://www.analog.com/media/en/technical-documentation/data-sheets/AD620.pdf
+
+[6] Tower Pro, Micro Servo 9g SG90 Datasheet, 2013. [En línea]. Disponible en: http://www.ee.ic.ac.uk/pcheung/teaching/DE1_EE/stores/sg90_datasheet.pdf
+
+[7] Titan Micro Electronics, TM1637 LED drive control special circuit Datasheet, 2014. [En línea]. Disponible en: https://www.makerguides.com/wp-content/uploads/2019/02/TM1637-Datasheet.pdf
