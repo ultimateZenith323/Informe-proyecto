@@ -356,7 +356,6 @@ static void servo_init(uint32_t base, uint32_t grados) {
 }
 ```
 ## 6. Pruebas y Resultados
-## 6. Pruebas y Resultados
 
 Para garantizar el correcto funcionamiento del sistema integral, se realizó una metodología de pruebas unitarias, verificando cada subsistema (sensores y actuadores) de forma independiente antes de la integración final.
 
@@ -371,7 +370,21 @@ Dado que el diseño en Vivado no utiliza un controlador I2C por hardware, se imp
 Para el control de presencia del ocupante, se optó por implementar la lógica en hardware (Verilog) en lugar de software, debido al estricto determinismo temporal requerido (microsegundos). Se diseñó una máquina de estados que genera un pulso de disparo (`Trig`) de 10 µs y posteriormente cuenta los ciclos de reloj (a 125 MHz) durante los cuales la señal `Echo` permanece en alto.
 
 El algoritmo no busca una medida exacta en centímetros, sino confirmar la presencia dentro de una ventana de detección específica (entre 2 cm y 7 cm), adecuada para la escala del prototipo. Si el pulso de `Echo` no retorna (tiempo de espera excedido), se concluye la ausencia de obstáculo.
+### 6.3 Prueba de la Báscula (Celda de Carga + AD620 + XADC)
+Se integró una báscula experimental utilizando una celda de carga basada en galgas extensiométricas (Puente de Wheatstone) y un amplificador de instrumentación AD620N con una ganancia configurada de 100x para elevar la señal de los microvoltios a un rango legible por la FPGA.
+- Adquisición: La señal acondicionada se direccionó a las entradas diferenciales del bloque XADC de la Zynq.
+Lógica de seguridad: En el software (Vitis), se escaló la lectura digital y se fijó un límite operativo preventivo de 500 mV. Si el sistema detecta este nivel (o superior), restringe la apertura mecánica para evitar accidentes por sobrecarga.
 
+### 6.4 Pruebas de Actuadores (Servomotores y Motores DC)
+Se validó la generación de señales y el control lógico de los movimientos.
+- Servomotores (SG90): Se configuraron los bloques AXI Timer en modo PWM para generar una señal de 50 Hz. Las pruebas confirmaron que variando los ciclos de reloj en los registros TLR (entre 500 µs y 2500 µs), los servos se posicionan correctamente a 0° y 180°.
+- Motores DC (Puente H L298N): Se probó la lógica de control escribiendo en los 4 bits del axi_gpio_1. Se verificó que las combinaciones lógicas 01 y 10 hacen girar los motores en sentidos opuestos, y 00 los detiene, evitando cuidadosamente el estado 11 (cortocircuito).
+- Mapeo de pines y control (Prueba de integración):
+Se asignaron pines físicos con estándar LVCMOS33 (3.3V) para evitar daños en la FPGA:
+servo1_pwm y servo2_pwm: Pmod JE (Pines V12 y W16).
+motors_4bits_tri_o: Pmod JD (Pines T14, T15, P14, R14 conectados a IN1-IN4 del L298N).
+Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La lógica en C (Vitis) diferenciaba entre botones por flanco (para mover servos alternando entre 0° y 180°) y por nivel (para mantener los motores girando mientras el botón estuviera presionado), reflejando el estado de cada actuador en los LEDs de la placa (LED0 a LED3).
+### 6.5 Pruebas de Integración Final 
 ## 7. Conclusiones
 ## 8. Referencias
 [1] Xilinx Inc., Zynq-7000 SoC Technical Reference Manual, UG585, v1.12.1, 2018. [En línea]. Disponible en: https://docs.xilinx.com/v/u/en-US/ug585-Zynq-7000-TRM
