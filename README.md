@@ -390,6 +390,8 @@ Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La
 Acontinuación se presentan los video demostrativos del funcionamiento de prototipo final:
 
 
+Y además, puede descargar el proyecto de vitis y vivado en el archivo [final.zip](final.zip).
+
 ## 7. Conclusiones
 
 El desarrollo del prototipo permitió validar la arquitectura híbrida del Zynq-7000 para sistemas de respuesta rápida. A continuación, se presentan las conclusiones principales y las limitaciones encontradas durante la fase de integración:
