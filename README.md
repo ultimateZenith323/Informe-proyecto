@@ -387,7 +387,7 @@ Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La
 Acontinuación se presentan los video demostrativos del funcionamiento de prototipo final:
 
 
-Y además, puede descargar el proyecto de vitis y vivado en el archivo [final.zip](final.zip). También puede ver la presentación del proyecto en [Presentación](). 
+Y además, puede descargar el proyecto de vitis y vivado en el archivo [final.zip](final.zip).
 
 ## 7. Conclusiones
 
