@@ -386,6 +386,10 @@ motors_4bits_tri_o: Pmod JD (Pines T14, T15, P14, R14 conectados a IN1-IN4 del L
 Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La lógica en C (Vitis) diferenciaba entre botones por flanco (para mover servos alternando entre 0° y 180°) y por nivel (para mantener los motores girando mientras el botón estuviera presionado), reflejando el estado de cada actuador en los LEDs de la placa (LED0 a LED3).
 
 ### 6.5 Pruebas de Integración Final 
+
+Acontinuación se presentan los video demostrativos del funcionamiento de prototipo final:
+
+
 ## 7. Conclusiones
 
 El desarrollo del prototipo permitió validar la arquitectura híbrida del Zynq-7000 para sistemas de respuesta rápida. A continuación, se presentan las conclusiones principales y las limitaciones encontradas durante la fase de integración:
