@@ -8,9 +8,6 @@
 * Nicolás Ramírez González
 * Diana Margarita Castillo
 
-### Video de Demostración
-> 🔗 **[Ver video de funcionamiento del sistema aquí](ENLACE_A_YOUTUBE_O_DRIVE)**
-
 ---
 
 ## Tabla de Contenido
