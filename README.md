@@ -387,6 +387,20 @@ Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La
 
 ### 6.5 Pruebas de Integración Final 
 ## 7. Conclusiones
+
+El desarrollo del prototipo permitió validar la arquitectura híbrida del Zynq-7000 para sistemas de respuesta rápida. A continuación, se presentan las conclusiones principales y las limitaciones encontradas durante la fase de integración:
+
+1.  **Integración PS+PL exitosa:** El uso del SoC Zynq-7000 demostró ser altamente eficiente. Mientras el procesador ARM gestionaba la lógica de estados y la comunicación I2C emulada por software, la FPGA garantizó la generación de PWM exacto, la lectura del ultrasónico por hardware (Verilog) y la multiplexación del display sin latencias.
+2.  **Robustez en la seguridad (Lógica de Software):** La programación de una doble capa de seguridad (detección de presencia por ultrasonido + bloqueo por peso con la galga) demostró ser efectiva en simulación de software, garantizando que la cúpula no se abra de forma accidental si hay peso sobre ella (límite de 500 mV).
+3.  **Arquitectura de software no bloqueante:** El diseño del firmware en Vitis mediante un lazo de 1 ms y máquinas de estado permitió controlar los servos de forma suave (evitando picos de corriente), gestionar los tiempos de los motores y leer los sensores en tiempo real.
+
+### 7.1 Limitaciones Encontradas y Trabajo Futuro
+
+Durante la fase final de pruebas y la presentación del prototipo, se identificaron los siguientes aspectos técnicos que limitaron el alcance de la demostración y que deben ser abordados en futuras iteraciones:
+
+*   **Falla en los botones externos (Pmod JC):** Aunque la arquitectura en Vivado y el código en C (detección de flanco) se diseñaron para operar con los botones externos de apertura, prueba y reset, estos no funcionaron durante la integración final. Se requiere revisar el *debounce* por hardware, la asignación de pines físicos o el nivel de voltaje de las señales para corregir esta falla en la siguiente versión.
+*   **Integración del puerto USB en el diseño mecánico:** El modelo físico de la cama (17x6x11 cm) no contempló una salida o cavidad para el puerto USB de la Zybo Z7. Esto limitó la capacidad de mantener una conexión serial constante con un computador para monitorear las variables en tiempo real (UART) durante las pruebas dinámicas. Como trabajo futuro, se recomienda rediseñar la estructura para permitir el acceso a los puertos de depuración sin necesidad de desarmar el prototipo.
+*   **Demostración de la Galga en la presentación final:** A pesar de que el circuito de acondicionamiento (AD620) y la lectura del XADC fueron validados de forma independiente en pruebas previas, la galga no logró mostrarse en funcionamiento durante la presentación final. Esto se debió posiblemente a ruido electromagnético en la etapa analógica o a un problema de acople mecánico en la celda de carga en el momento de la prueba. Es indispensable implementar un filtro analógico adicional (o un filtro digital en C) y realizar una calibración estática rigurosa antes del montaje final.
 ## 8. Referencias
 [1] Xilinx Inc., Zynq-7000 SoC Technical Reference Manual, UG585, v1.12.1, 2018. [En línea]. Disponible en: https://docs.xilinx.com/v/u/en-US/ug585-Zynq-7000-TRM
 
