@@ -424,5 +424,3 @@ Durante la fase final de pruebas y la presentación del prototipo, se identifica
 [8] [Ver PDF](Datasheets/Motorreductor.pdf) Mechatronic STORE CL, Motor DC Motorreductor Amarillo con caja reductora 3V a 6V. [En línea]. Disponible en: https://www.mechatronicstore.cl/wp-content/uploads/fichas-tecnicas/motor-dc-motorreductor-amarillo-con-caja-reductora-4376-r1.pdf
 
 [9] [Ver PDF](Datasheets/L298N.PDF) STMicroelectronics, L298N Datasheet (PDF). [En línea]. Disponible en: https://www.alldatasheet.com/datasheet-pdf/view/22440/STMICROELECTRONICS/L298N.html
-
-## 9. Anexos
