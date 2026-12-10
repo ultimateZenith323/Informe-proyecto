@@ -147,7 +147,11 @@ El sistema se basa en una arquitectura híbrida (Hardware/Software) aprovechando
 El diseño en Vivado se estructuró mediante un *Block Design* (Diagrama de Bloques) donde se instancian los IPs de Xilinx y los módulos HDL personalizados (RTL), interconectados a través del bus AXI.
 
 <p align="center">
-<img width="1000" height="643" alt="{A83B7122-E369-4D11-89D4-50D7C646B939}" src="imagenes/Diagramas.jpg" />
+<img width="1000" height="643" alt="{A83B7122-E369-4D11-89D4-50D7C646B939}" src="imagenes/diagrama 1.png" />
+<p>
+
+<p align="center">
+<img width="1000" height="643" alt="{A83B7122-E369-4D11-89D4-50D7C646B939}" src="imagenes/diagrama 2.png" />
 <p>
 
 ### 4.1 Bloques Principales del Sistema
