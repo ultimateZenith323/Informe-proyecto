@@ -371,6 +371,7 @@ Como se indico en el marco teórico, el sistema envía pulsos y espera a que el 
 Se integró una báscula experimental utilizando una celda de carga basada en galgas extensiométricas (Puente de Wheatstone) y un amplificador de instrumentación AD620N con una ganancia configurada de 100x para elevar la señal de los microvoltios a un rango legible por la FPGA.
 - Adquisición: La señal acondicionada se direccionó a las entradas diferenciales del bloque XADC de la Zynq.
 Lógica de seguridad: En el software (Vitis), se escaló la lectura digital y se fijó un límite operativo preventivo de 500 mV. A su vez, dicho limite indica que hay escombros sobre la cama y las compuertas no se pueden abrir.
+Aunque la báscula se probó a nivel de código, durante las etapas finales de prueba del prototipo se quemó el amplificador de instrumentación de la báscula. Por esta razón, finalmente no fue posible implementar su funcionamiento en el prototipo ni utilizar directamente el código desarrollado. Sin embargo, este se conservó en el proyecto con el propósito de facilitar su correcta implementación en el futuro. Mientras tanto, para evitar fallos en el sistema y evitar que la Zybo captara señales de ruido, se estableció un valor de peso constante.
 
 ### 6.4 Pruebas de Actuadores (Servomotores y Motores DC)
 Se validó la generación de señales y el control lógico de los movimientos.
@@ -382,7 +383,10 @@ servo1_pwm y servo2_pwm: Pmod JE (Pines V12 y W16).
 motors_4bits_tri_o: Pmod JD (Pines T14, T15, P14, R14 conectados a IN1-IN4 del L298N).
 Se implementó un lazo de muestreo cada 20 ms para evitar rebotes mecánicos. La lógica en C (Vitis) diferenciaba entre botones por flanco (para mover servos alternando entre 0° y 180°) y por nivel (para mantener los motores girando mientras el botón estuviera presionado), reflejando el estado de cada actuador en los LEDs de la placa (LED0 a LED3).
 
-### 6.5 Pruebas de Integración Final 
+### 6.5 Pruebas del display
+El display se comprobó en conjunto con el acelerómetro. Para su programación, se optó por reutilizar un código empleado en laboratorios anteriores. Dicho código simplemente se modificó para adaptarlo a las necesidades del proyecto. Como originalmente estaba desarrollado en Icarus Verilog (Iverilog), se decidió mantener el mismo lenguaje. Por esta razón, se implementó otro bloque RTL en el diagrama principal de Vivado.
+
+### 6.6 Pruebas de Integración Final 
 
 Acontinuación se presentan los video demostrativos del funcionamiento de prototipo final:
 
